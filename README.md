@@ -3,7 +3,9 @@
 **Plain-English weekly wallet stories, tokenized-asset fair-value checks, and multi-token USDC checkout previews on Solana.**
 
 - **Live Web App:** [https://alphonshhhomenicmtu.github.io/pocketpulse-solana/](https://alphonshhhomenicmtu.github.io/pocketpulse-solana/)
+- **Demo Video (1080p):** [https://www.youtube.com/watch?v=BOLiCNTx9MI](https://www.youtube.com/watch?v=BOLiCNTx9MI)
 - **Source Code:** [https://github.com/alphonshhhomenicmtu/pocketpulse-solana](https://github.com/alphonshhhomenicmtu/pocketpulse-solana)
+- **Data Attribution:** [Data provided by CoinGecko](https://www.coingecko.com/)
 - **Zero Setup Friction:** Works live in the browser with **no API key required** and **no wallet connection required** (try three live sample wallets, paste any Solana mainnet address, or connect Phantom/Solflare).
 
 ---
