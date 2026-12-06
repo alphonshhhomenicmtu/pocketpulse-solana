@@ -173,4 +173,10 @@ describe('solana-client', () => {
     expect(preview.blockhash).toBeNull();
     expect(preview.message).toContain('HTTP 503');
   });
+
+  it('rejects empty or oversized (>566 UTF-8 byte) memos in buildDevnetMemoTransaction', () => {
+    const blockhash = '8yAni6AcqtXYadeb6PyRHWi25BKm2GzBVf9EZZtYENiZ';
+    expect(() => buildDevnetMemoTransaction(validOwner, '', blockhash)).toThrow(/566 UTF-8 bytes/);
+    expect(() => buildDevnetMemoTransaction(validOwner, 'x'.repeat(567), blockhash)).toThrow(/566 UTF-8 bytes/);
+  });
 });

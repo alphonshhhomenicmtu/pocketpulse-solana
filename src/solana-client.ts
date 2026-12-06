@@ -22,6 +22,7 @@ import type {
 export const DEFAULT_MAINNET_RPC = 'https://solana-rpc.publicnode.com';
 export const DEFAULT_DEVNET_RPC = 'https://api.devnet.solana.com';
 export const BASE_TX_FEE_LAMPORTS = 5_000;
+export const MAX_MEMO_UTF8_BYTES = 566;
 
 const BASE58_REGEX = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 
@@ -240,6 +241,11 @@ export function buildDevnetMemoTransaction(
   const payer = new PublicKey(payerAddress);
   const memoProgramId = new PublicKey(MEMO_PROGRAM_ID_STR);
   const data = Buffer.from(memoText, 'utf8');
+  if (data.length === 0 || data.length > MAX_MEMO_UTF8_BYTES) {
+    throw new Error(
+      `Solana Memo receipt must be between 1 and ${MAX_MEMO_UTF8_BYTES} UTF-8 bytes (got ${data.length}).`,
+    );
+  }
 
   const instruction = new TransactionInstruction({
     keys: [{ pubkey: payer, isSigner: true, isWritable: false }],

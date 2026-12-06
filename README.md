@@ -94,7 +94,7 @@ VITE_SOLANA_DEVNET_RPC=https://api.devnet.solana.com
 
 ### Build & Test
 ```bash
-# Run all 69 unit & edge-case tests
+# Run all 73 unit & edge-case tests
 npm test
 
 # Typecheck and create production static build in dist/
@@ -103,6 +103,12 @@ npm run build
 # Preview production build locally
 npm run preview
 ```
+
+### 60-Second Judge Verification
+
+1. **Zero-Friction Plain-English Digest:** Open the [Live Web App](https://alphonshhhomenicmtu.github.io/pocketpulse-solana/) (no API key or wallet needed), switch between **Everyday Saver**, **Active DeFi User**, and **Meme-Heavy Trader**, and toggle `USD / EUR / JPY` to see instant plain-English weekly recaps and `0–100` balance scores.
+2. **Tokenized-Asset Fair-Value Checker:** Open **Fair-Value Checker**, toggle order sizes (`$100`–`$5,000`), and inspect live Solana DEX vs CoinGecko global spot spreads plus weekend/thin-pool consumer cautions.
+3. **Multi-Token Checkout & Practice Mode Devnet Receipt:** Open **Pay & Checkout**, compare `USDC` (`$0.00` fee) vs `SOL` / `JUP` / `BONK`, inspect the RFC-3986 Solana Pay QR URI, and click **Verify Live Devnet Receipt** to preflight a real `<= 566`-byte SPL Memo v2 transaction against [`MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr`](https://explorer.solana.com/address/MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr?cluster=devnet).
 
 ---
 
@@ -121,7 +127,7 @@ npm run preview
 │   ├── App.tsx               # Main React app shell
 │   ├── styles.css            # Light, mobile-responsive consumer fintech design system + print stylesheet
 │   └── components/           # DigestView, RwaExplorerView, CheckoutView, Sparkline, ShareCardModal, ApiSettingsModal
-├── tests/                    # 69 Vitest unit & edge-case tests across 6 suites
+├── tests/                    # 73 Vitest unit & edge-case tests across 6 suites
 └── docs/screenshots/         # Desktop QA screenshots captured in headless Chrome (1440x900)
 ```
 

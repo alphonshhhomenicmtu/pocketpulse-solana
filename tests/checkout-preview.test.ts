@@ -263,4 +263,32 @@ describe('checkout-preview', () => {
     expect(quote.networkFeeUsd).toBeGreaterThan(0);
     expect(quote.networkFeeUsd).toBeLessThan(0.01);
   });
+
+  it('uses RFC-3986 %20 encoding and strips control characters / scientific notation in Solana Pay URIs', () => {
+    expect(formatSolanaPayAmount(1e25, 6)).toBe('0');
+    const uri = buildSolanaPayUri({
+      recipient: DEFAULT_MERCHANT_ADDRESS,
+      amountFormatted: '1e-5',
+      mint: SOL_NATIVE_MINT,
+      label: 'Harbor\r\n Cafe',
+      message: 'Lunch\tSpecial',
+      memo: 'memo\x00test',
+    });
+    expect(uri).toContain('amount=0');
+    expect(uri).not.toContain('+');
+    expect(uri).toContain('%20');
+    expect(uri).not.toMatch(/%0D|%0A|%00/i);
+  });
+
+  it('strips ASCII control characters and enforces <= 566 UTF-8 bytes in buildDevnetMemoPayload', () => {
+    const memo = buildDevnetMemoPayload({
+      billLabel: 'Coffee\x00\x07\r\n|Extra',
+      billAmountUsd: 12.5,
+      paySymbol: 'SOL',
+      formattedTokenAmount: '0.22',
+      conversionCostCents: 2,
+    });
+    expect(memo).not.toMatch(/[\x00-\x1f\x7f]/);
+    expect(new TextEncoder().encode(memo).length).toBeLessThanOrEqual(566);
+  });
 });

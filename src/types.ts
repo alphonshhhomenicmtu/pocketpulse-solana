@@ -161,6 +161,8 @@ export interface RwaFairValueItem {
   change7dPct: number;
   sparkline7d: number[];
   rwaReferenceNote: string;
+  hasLivePoolQuote: boolean;
+  cautionNote: string | null;
 }
 
 export interface CheckoutQuoteInput {

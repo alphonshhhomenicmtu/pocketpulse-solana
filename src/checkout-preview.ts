@@ -24,16 +24,21 @@ export const BILL_PRESETS: readonly BillPreset[] = [
   { id: 'hotel', label: 'Weekend Hotel Stay', amountUsd: 340.0 },
 ];
 
+export const MAX_SOLANA_MEMO_UTF8_BYTES = 566;
+
 /**
  * Formats a positive decimal amount without scientific notation and clamped to the mint's decimals,
  * matching the Solana Pay URI specification.
  */
 export function formatSolanaPayAmount(amount: number, maxDecimals: number): string {
-  if (!Number.isFinite(amount) || amount <= 0) {
+  if (!Number.isFinite(amount) || amount <= 0 || amount >= 1e20) {
     return '0';
   }
   const safeDecimals = Math.max(0, Math.min(maxDecimals, 9));
   const fixed = amount.toFixed(safeDecimals);
+  if (/[eE]/.test(fixed)) {
+    return '0';
+  }
   if (!fixed.includes('.')) return fixed;
   const trimmed = fixed.replace(/\.?0+$/, '');
   return trimmed === '' || trimmed === '-0' ? '0' : trimmed;
@@ -76,22 +81,30 @@ export function buildSolanaPayUri(params: {
     ? params.recipient.trim()
     : DEFAULT_MERCHANT_ADDRESS;
 
+  const cleanAmount = /^\d+(?:\.\d+)?$/.test(params.amountFormatted.trim())
+    ? params.amountFormatted.trim()
+    : '0';
+  const stripCtrl = (s: string) => s.replace(/[\x00-\x1f\x7f]/g, '').trim();
+
   const query = new URLSearchParams();
-  query.set('amount', params.amountFormatted);
+  query.set('amount', cleanAmount);
   if (params.mint !== SOL_NATIVE_MINT) {
     query.set('spl-token', params.mint);
   }
-  if (params.label.trim()) {
-    query.set('label', params.label.trim().slice(0, 60));
+  const cleanLabel = stripCtrl(params.label);
+  if (cleanLabel) {
+    query.set('label', cleanLabel.slice(0, 60));
   }
-  if (params.message.trim()) {
-    query.set('message', params.message.trim().slice(0, 100));
+  const cleanMsg = stripCtrl(params.message);
+  if (cleanMsg) {
+    query.set('message', cleanMsg.slice(0, 100));
   }
-  if (params.memo.trim()) {
-    query.set('memo', params.memo.trim().slice(0, 160));
+  const cleanMemo = stripCtrl(params.memo);
+  if (cleanMemo) {
+    query.set('memo', cleanMemo.slice(0, 160));
   }
 
-  return `solana:${recipient}?${query.toString()}`;
+  return `solana:${recipient}?${query.toString().replace(/\+/g, '%20')}`;
 }
 
 export function buildDevnetMemoPayload(params: {
@@ -101,11 +114,19 @@ export function buildDevnetMemoPayload(params: {
   formattedTokenAmount: string;
   conversionCostCents: number;
 }): string {
-  const cleanLabel = params.billLabel
-    .replace(/[|\r\n]+/g, ' ')
-    .trim()
-    .slice(0, 42) || 'Everyday Bill';
-  return `pocketpulse:v1|item=${cleanLabel}|usdc=${params.billAmountUsd.toFixed(2)}|pay=${params.formattedTokenAmount} ${params.paySymbol}|fee_cents=${params.conversionCostCents}`;
+  const cleanLabel =
+    params.billLabel
+      .replace(/[\x00-\x1f\x7f|]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 42) || 'Everyday Bill';
+  const cleanSymbol = params.paySymbol.replace(/[^A-Za-z0-9._-]/g, '').slice(0, 12) || 'SOL';
+  const memo = `pocketpulse:v1|item=${cleanLabel}|usdc=${params.billAmountUsd.toFixed(2)}|pay=${params.formattedTokenAmount} ${cleanSymbol}|fee_cents=${params.conversionCostCents}`;
+  const bytes = new TextEncoder().encode(memo);
+  if (bytes.length > MAX_SOLANA_MEMO_UTF8_BYTES) {
+    return new TextDecoder().decode(bytes.slice(0, MAX_SOLANA_MEMO_UTF8_BYTES));
+  }
+  return memo;
 }
 
 /**

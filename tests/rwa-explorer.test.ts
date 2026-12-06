@@ -131,4 +131,32 @@ describe('rwa-explorer', () => {
     expect(usds.liquidityRating).toBe('thin');
     expect(usds.plainExplanation.toLowerCase()).toContain('smaller buys');
   });
+
+  it('surfaces plain-English caution notes for missing pool quotes, thin liquidity, extreme spreads, and weekend stock pricing', () => {
+    const missingPool = createFallbackMarketSnapshot();
+    delete missingPool.onchainByMint['2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo'];
+    const pyusd = buildRwaFairValueList(missingPool, 1000, new Date('2026-12-03T15:00:00Z')).find(
+      (i) => i.symbol === 'PYUSD',
+    )!;
+    expect(pyusd.hasLivePoolQuote).toBe(false);
+    expect(pyusd.liquidityLabel).toBe('Pool Quote Pending');
+    expect(pyusd.cautionNote).toContain('temporarily unavailable');
+
+    const extremePool = createFallbackMarketSnapshot();
+    extremePool.onchainByMint['USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA'].totalReserveUsd = 12_000;
+    const usds = buildRwaFairValueList(extremePool, 1000, new Date('2026-12-03T15:00:00Z')).find(
+      (i) => i.symbol === 'USDS',
+    )!;
+    expect(usds.cautionNote).toContain('shallow Solana pool');
+
+    // Saturday UTC -> traditional stock market closed caution on NVDAx
+    const sundayItems = buildRwaFairValueList(snapshot, 1000, new Date('2026-12-06T12:00:00Z'));
+    const nvdaWeekend = sundayItems.find((i) => i.symbol === 'NVDAx')!;
+    expect(nvdaWeekend.cautionNote).toContain('closed on weekends');
+
+    // Thursday UTC -> no weekend stock caution on NVDAx
+    const weekdayItems = buildRwaFairValueList(snapshot, 1000, new Date('2026-12-03T15:00:00Z'));
+    const nvdaWeekday = weekdayItems.find((i) => i.symbol === 'NVDAx')!;
+    expect(nvdaWeekday.cautionNote).toBeNull();
+  });
 });

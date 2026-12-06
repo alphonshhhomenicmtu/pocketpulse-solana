@@ -18,6 +18,13 @@ export type RwaFilterTab =
  * for everyday consumer purchases.
  */
 export const FAIR_PRICE_THRESHOLD_PCT = 0.25;
+export const MIN_HEALTHY_POOL_RESERVE_USD = 25_000;
+export const EXTREME_SPREAD_ALERT_PCT = 5;
+
+export function isTraditionalMarketWeekendUtc(date: Date = new Date()): boolean {
+  const day = date.getUTCDay();
+  return day === 0 || day === 6;
+}
 
 export function classifyFairValue(spreadPct: number): {
   badgeKind: FairValueBadgeKind;
@@ -79,17 +86,20 @@ function buildPlainExplanation(
 export function buildRwaFairValueList(
   snapshot: MarketSnapshot,
   orderSizeUsd = 1000,
+  nowDate: Date = new Date(),
 ): RwaFairValueItem[] {
   const safeOrderSize = Number.isFinite(orderSizeUsd) && orderSizeUsd > 0 ? orderSizeUsd : 1000;
   const rwaTokens = TRACKED_TOKENS.filter((t) => t.includeInRwaExplorer);
+  const isWeekend = isTraditionalMarketWeekendUtc(nowDate);
 
   const items: RwaFairValueItem[] = [];
 
   for (const token of rwaTokens) {
     const spot = snapshot.spotById[token.coingeckoId];
     const onchain = snapshot.onchainByMint[token.mint];
+    const hasLivePoolQuote = Boolean(onchain && Number.isFinite(onchain.dexPriceUsd) && onchain.dexPriceUsd > 0);
     const referencePriceUsd = spot?.priceUsd ?? onchain?.dexPriceUsd ?? 0;
-    const onchainPriceUsd = onchain?.dexPriceUsd ?? referencePriceUsd;
+    const onchainPriceUsd = hasLivePoolQuote ? onchain!.dexPriceUsd : referencePriceUsd;
 
     if (referencePriceUsd <= 0 || onchainPriceUsd <= 0) continue;
 
@@ -97,8 +107,22 @@ export function buildRwaFairValueList(
     const diffPerThousandUsd = 1000 * (spreadPct / 100);
     const orderCostDeltaUsd = safeOrderSize * (spreadPct / 100);
     const { badgeKind, badgeText } = classifyFairValue(spreadPct);
-    const poolReserveUsd = onchain?.totalReserveUsd ?? 0;
-    const liquidity = classifyPoolLiquidity(poolReserveUsd);
+    const poolReserveUsd = hasLivePoolQuote ? onchain!.totalReserveUsd : 0;
+    const liquidity = hasLivePoolQuote
+      ? classifyPoolLiquidity(poolReserveUsd)
+      : { rating: 'thin' as LiquidityRating, label: 'Pool Quote Pending' };
+
+    let cautionNote: string | null = null;
+    if (!hasLivePoolQuote) {
+      cautionNote =
+        'Live Solana pool quote is temporarily unavailable — showing CoinGecko global reference price.';
+    } else if (Math.abs(spreadPct) >= EXTREME_SPREAD_ALERT_PCT || poolReserveUsd < MIN_HEALTHY_POOL_RESERVE_USD) {
+      cautionNote =
+        'Unusually wide spread or very shallow Solana pool — verify price carefully and stick to smaller buys.';
+    } else if (isWeekend && token.category === 'tokenized-stock') {
+      cautionNote =
+        'Traditional stock markets are closed on weekends — 24/7 Solana prices can temporarily drift from Friday’s close.';
+    }
 
     items.push({
       symbol: token.symbol,
@@ -128,6 +152,8 @@ export function buildRwaFairValueList(
       change7dPct: spot?.change7dPct ?? 0,
       sparkline7d: spot?.sparkline7d ?? [],
       rwaReferenceNote: token.rwaReferenceNote ?? 'Checked against live CoinGecko spot reference.',
+      hasLivePoolQuote,
+      cautionNote,
     });
   }
 

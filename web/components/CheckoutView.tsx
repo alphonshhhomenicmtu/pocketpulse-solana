@@ -22,7 +22,7 @@ import {
   sendDevnetMemoWithBrowserWallet,
   type BrowserWalletKind,
 } from '../../src/solana-client';
-import { DEFAULT_MERCHANT_ADDRESS } from '../../src/token-registry';
+import { DEFAULT_MERCHANT_ADDRESS, MEMO_PROGRAM_ID_STR } from '../../src/token-registry';
 import type {
   DevnetMemoReceiptPreview,
   DisplayCurrency,
@@ -400,10 +400,20 @@ export function CheckoutView({
               <div>
                 <div style={{ fontWeight: 700, fontSize: 13.5, display: 'flex', alignItems: 'center', gap: 6 }}>
                   <ShieldCheck size={15} color="#0d9488" />
-                  Solana Devnet Memo Test Receipt
+                  Practice Mode On-Chain Receipt (Solana Devnet)
                 </div>
                 <div style={{ fontSize: 12, color: 'var(--ink-muted)', marginTop: 2 }}>
-                  Zero mainnet funds spent — builds a real Memo Program transaction on Devnet.
+                  Zero real money spent — compiles a verifiable{' '}
+                  {new TextEncoder().encode(quote.devnetMemoText).length} / 566-byte note via{' '}
+                  <a
+                    href={`https://explorer.solana.com/address/${MEMO_PROGRAM_ID_STR}?cluster=devnet`}
+                    target="_blank"
+                    rel="noreferrer"
+                    style={{ fontWeight: 600 }}
+                  >
+                    Solana Memo v2
+                  </a>
+                  .
                 </div>
               </div>
             </div>

@@ -199,6 +199,25 @@ export function RwaExplorerView({ snapshot, currency }: RwaExplorerViewProps) {
 
               <p className="rwa-explanation">{item.plainExplanation}</p>
 
+              {item.cautionNote && (
+                <div
+                  style={{
+                    background: 'var(--amber-bg)',
+                    borderRadius: 10,
+                    padding: '8px 11px',
+                    fontSize: 12,
+                    color: '#92400e',
+                    display: 'flex',
+                    alignItems: 'flex-start',
+                    gap: 6,
+                    marginBottom: 10,
+                  }}
+                >
+                  <Info size={14} style={{ flexShrink: 0, marginTop: 1 }} />
+                  <span>{item.cautionNote}</span>
+                </div>
+              )}
+
               <div className="rwa-card-foot">
                 <span className={`liq-pill ${item.liquidityRating}`}>{item.liquidityLabel}</span>
                 <span>Solana pool depth: {formatCompactUsd(item.poolReserveUsd)}</span>
