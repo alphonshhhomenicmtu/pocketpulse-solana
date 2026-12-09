@@ -14,9 +14,9 @@
 
 Most crypto dashboards assume you already know how to read candlestick charts, basis-point spreads, and pool liquidity depth. PocketPulse is built for everyday Solana users who just want straightforward answers to three practical questions:
 
-1. **"How did my wallet actually do this week?"** — Translates raw SOL and SPL token balances plus 7-day CoinGecko price data into a plain-English weekly story in USD, EUR, or JPY, complete with a concentration health score (`0–100`), biggest winner/pullback callouts, live 7-day sparklines, and a printable/copyable summary card.
-2. **"Am I overpaying on Solana for digital dollars, tokenized stocks, or gold?"** — Compares live Solana DEX pool prices (`USDC`, `PYUSD`, `USDS`, `USDY`, `NVDAx`, `GLDx`, `PAXG`, `XAUt0`, `jitoSOL`, `mSOL`) against CoinGecko global reference prices, showing clear **Fair Price**, **Paying +X.XX% Extra**, or **Discount (-X.XX%)** badges and exact dollar impact for your order size.
-3. **"If I pay a $48.50 bill with SOL, JUP, or BONK, what does it really cost?"** — Converts any real-world bill into exact live token amounts, estimates the DEX conversion fee in plain cents from live pool liquidity, generates a scannable **Solana Pay** QR code and transfer URI, and builds a verifiable **Solana Devnet Memo** test receipt.
+1. **"How did my wallet actually do this week?"** Translates raw SOL and SPL token balances plus 7-day CoinGecko price data into a plain-English weekly story in USD, EUR, or JPY, complete with a concentration health score (`0–100`), biggest winner/pullback callouts, live 7-day sparklines, and a printable/copyable summary card.
+2. **"Am I overpaying on Solana for digital dollars, tokenized stocks, or gold?"** Compares live Solana DEX pool prices (`USDC`, `PYUSD`, `USDS`, `USDY`, `NVDAx`, `GLDx`, `PAXG`, `XAUt0`, `jitoSOL`, `mSOL`) against CoinGecko global reference prices, showing clear **Fair Price**, **Paying +X.XX% Extra**, or **Discount (-X.XX%)** badges and exact dollar impact for your order size.
+3. **"If I pay a $48.50 bill with SOL, JUP, or BONK, what does it really cost?"** Converts any real-world bill into exact live token amounts, estimates the DEX conversion fee in plain cents from live pool liquidity, generates a scannable **Solana Pay** QR code and transfer URI, and builds a verifiable **Solana Devnet Memo** test receipt.
 
 ---
 
@@ -51,7 +51,7 @@ PocketPulse loads all live pricing, sparklines, FX rates, and Solana pool depth 
 ## How Solana is used
 
 1. **Client-Side Mainnet Balance Reader (SPL Token + Token-2022):**
-   - When a user connects **Phantom** or **Solflare** or pastes any Base58 mainnet address, PocketPulse validates the 32-byte public key (`src/solana-client.ts`) and deterministically derives each Associated Token Account (ATA) PDA client-side across **both** classic SPL Token (`TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA`) and **SPL Token-2022** (`TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb` — required for `PYUSD`, `NVDAx`, `GLDx`, and `PAXG`).
+   - When a user connects **Phantom** or **Solflare** or pastes any Base58 mainnet address, PocketPulse validates the 32-byte public key (`src/solana-client.ts`) and deterministically derives each Associated Token Account (ATA) PDA client-side across **both** classic SPL Token (`TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA`) and **SPL Token-2022** (`TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb`, required for `PYUSD`, `NVDAx`, `GLDx`, and `PAXG`).
    - All accounts are fetched in chunked, non-indexed `getMultipleAccounts` JSON-RPC calls against CORS-friendly public Solana mainnet RPC (`https://solana-rpc.publicnode.com`), requiring zero backend proxy and zero RPC API key.
 2. **Spec-Compliant Solana Pay Checkout URIs & QR Codes:**
    - `src/checkout-preview.ts` formats exact decimal amounts clamped to each mint's onchain decimals (never scientific notation), omits `spl-token` for native `SOL`, includes `spl-token=<mint>` for SPL / Token-2022 tokens, and renders a local QR code ready for Phantom or Solflare.

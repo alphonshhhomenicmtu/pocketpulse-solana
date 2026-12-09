@@ -114,7 +114,7 @@ export function Header({
               type="button"
               className="wallet-connect-btn connected"
               onClick={onDisconnectWallet}
-              title={`Connected via ${connectedWalletKind ?? 'wallet'} — click to disconnect`}
+              title={`Connected via ${connectedWalletKind ?? 'wallet'} (click to disconnect)`}
             >
               <Wallet size={14} />
               <span>{shortenAddress(connectedAddress)}</span>

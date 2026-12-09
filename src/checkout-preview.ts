@@ -196,7 +196,7 @@ export function buildCheckoutQuote(
 
   let plainFeeSummary = '';
   if (isDirectUsdc) {
-    plainFeeSummary = '$0.00 conversion fee — merchant receives exact USDC directly.';
+    plainFeeSummary = '$0.00 conversion fee; merchant receives exact USDC directly.';
   } else if (conversionCostCents < 1) {
     plainFeeSummary = 'Under 1¢ estimated swap cost on Solana pools.';
   } else if (conversionCostCents < 100) {
@@ -207,11 +207,11 @@ export function buildCheckoutQuote(
 
   let plainRecommendation = '';
   if (isDirectUsdc) {
-    plainRecommendation = 'Best choice for everyday checkout — zero swap spread and instant USDC settlement.';
+    plainRecommendation = 'Best choice for everyday checkout: zero swap spread and instant USDC settlement.';
   } else if (conversionCostUsd <= 0.15) {
     plainRecommendation = `Smooth route: paying with ${token.symbol} adds only pennies on a $${billAmountUsd.toFixed(2)} bill.`;
   } else if (priceImpactPct >= 0.3) {
-    plainRecommendation = `Large bill for ${token.symbol}'s pool depth — switching to USDC or SOL saves about $${conversionCostUsd.toFixed(2)}.`;
+    plainRecommendation = `Large bill for ${token.symbol}'s pool depth; switching to USDC or SOL saves about $${conversionCostUsd.toFixed(2)}.`;
   } else {
     plainRecommendation = `Convenient one-tap option. Paying in USDC instead would save about $${conversionCostUsd.toFixed(2)} in swap fees.`;
   }

@@ -14,13 +14,14 @@ import {
 import { formatFiat, formatSignedFiat, formatSignedPct } from '../../src/digest-engine';
 import { DEMO_WALLETS } from '../../src/token-registry';
 import { isValidSolanaAddress, shortenAddress } from '../../src/solana-client';
-import type { DemoWalletProfile, WeeklyWalletDigest } from '../../src/types';
+import type { DataSourceMode, DemoWalletProfile, WeeklyWalletDigest } from '../../src/types';
 import { formatAvatarSymbol, formatTokenQty, formatUnitPriceUsd } from '../format';
 import { ShareCardModal } from './ShareCardModal';
 import { Sparkline } from './Sparkline';
 
 interface DigestViewProps {
   digest: WeeklyWalletDigest;
+  sourceMode: DataSourceMode;
   activePersonaId: DemoWalletProfile['id'] | 'custom' | 'connected';
   onSelectDemoPersona: (id: DemoWalletProfile['id']) => void;
   onLookupAddress: (address: string) => Promise<void>;
@@ -34,6 +35,7 @@ interface DigestViewProps {
 
 export function DigestView({
   digest,
+  sourceMode,
   activePersonaId,
   onSelectDemoPersona,
   onLookupAddress,
@@ -83,7 +85,7 @@ export function DigestView({
         <div>
           <h1 className="section-title">Your Weekly Wallet Story</h1>
           <p className="section-subtitle">
-            Plain-English Solana balance recap with live 7-day CoinGecko trends — zero charts you need a degree to read.
+            Plain-English Solana balance recap with live 7-day CoinGecko trends: zero charts you need a degree to read.
           </p>
         </div>
         <div className="story-actions no-print">
@@ -158,7 +160,11 @@ export function DigestView({
                 {digest.walletLabel} ·{' '}
                 {activePersonaId === 'custom' || activePersonaId === 'connected'
                   ? `Mainnet ${shortenAddress(digest.walletAddress)}${walletSlot ? ` (slot ${walletSlot.toLocaleString('en-US')})` : ''}`
-                  : 'Live CoinGecko Pricing'}
+                  : sourceMode === 'live'
+                    ? 'Live CoinGecko Pricing'
+                    : sourceMode === 'partial-live'
+                      ? 'Partial Live + Cached Reference'
+                      : 'Cached Reference Pricing'}
               </span>
               <div className="balance-row">
                 <span className="balance-big">
@@ -273,7 +279,7 @@ export function DigestView({
               <>
                 <div className="mover-title">Steady Dollars Held Firm</div>
                 <div className="mover-desc">
-                  No major gainers this week — steady digital dollars cushioned market swings.
+                  No major gainers this week; steady digital dollars cushioned market swings.
                 </div>
               </>
             )}

@@ -205,6 +205,7 @@ export function App() {
         {activeTab === 'digest' && (
           <DigestView
             digest={digest}
+            sourceMode={snapshot.sourceMode}
             activePersonaId={activePersonaId}
             onSelectDemoPersona={(id) => {
               setWalletError(null);

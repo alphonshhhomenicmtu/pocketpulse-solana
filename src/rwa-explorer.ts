@@ -53,12 +53,12 @@ export function classifyPoolLiquidity(reserveUsd: number): {
   label: string;
 } {
   if (reserveUsd >= 2_000_000) {
-    return { rating: 'deep', label: 'Deep Pool — Smooth Fill' };
+    return { rating: 'deep', label: 'Deep Pool: Smooth Fill' };
   }
   if (reserveUsd >= 300_000) {
     return { rating: 'moderate', label: 'Moderate Depth' };
   }
-  return { rating: 'thin', label: 'Thin Pool — Small Orders Only' };
+  return { rating: 'thin', label: 'Thin Pool: Small Orders Only' };
 }
 
 function buildPlainExplanation(
@@ -70,7 +70,7 @@ function buildPlainExplanation(
   const absPerK = Math.abs(diffPerThousandUsd).toFixed(2);
   if (badgeKind === 'fair') {
     return liquidityRating === 'thin'
-      ? `${symbol} matches global market value closely, though pool depth is modest — stick to smaller buys.`
+      ? `${symbol} matches global market value closely, though pool depth is modest; stick to smaller buys.`
       : `${symbol} trades right in line with global market pricing on Solana right now.`;
   }
   if (badgeKind === 'premium') {
@@ -115,13 +115,13 @@ export function buildRwaFairValueList(
     let cautionNote: string | null = null;
     if (!hasLivePoolQuote) {
       cautionNote =
-        'Live Solana pool quote is temporarily unavailable — showing CoinGecko global reference price.';
+        'Live Solana pool quote is temporarily unavailable; showing CoinGecko global reference price.';
     } else if (Math.abs(spreadPct) >= EXTREME_SPREAD_ALERT_PCT || poolReserveUsd < MIN_HEALTHY_POOL_RESERVE_USD) {
       cautionNote =
-        'Unusually wide spread or very shallow Solana pool — verify price carefully and stick to smaller buys.';
+        'Unusually wide spread or very shallow Solana pool; verify price carefully and stick to smaller buys.';
     } else if (isWeekend && token.category === 'tokenized-stock') {
       cautionNote =
-        'Traditional stock markets are closed on weekends — 24/7 Solana prices can temporarily drift from Friday’s close.';
+        'Traditional stock markets are closed on weekends; 24/7 Solana prices can temporarily drift from Friday’s close.';
     }
 
     items.push({

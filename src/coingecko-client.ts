@@ -309,9 +309,19 @@ export async function fetchMarketSnapshot(
     return res.json();
   };
 
+  // On public tier in browsers, stagger the two same-host CoinGecko calls slightly
+  // to avoid burst 429s while keeping GeckoTerminal running concurrently.
+  const staggerMs = endpoint.tier === 'public' && !config.fetchImpl ? 300 : 0;
+  const fetchFxStaggered = async (): Promise<unknown> => {
+    if (staggerMs > 0) {
+      await new Promise((resolve) => setTimeout(resolve, staggerMs));
+    }
+    return fetchJson(fxUrl, endpoint.headers);
+  };
+
   const [marketsResult, fxResult, gtResult] = await Promise.allSettled([
     fetchJson(marketsUrl, endpoint.headers),
-    fetchJson(fxUrl, endpoint.headers),
+    fetchFxStaggered(),
     fetchJson(gtUrl, { Accept: 'application/json' }),
   ]);
 

@@ -119,16 +119,16 @@ export function evaluateWalletHealth(holdings: DigestHoldingRow[]): WalletHealth
   let headlineTip = '';
 
   if (largestVolatile && largestVolatile.sharePct >= 50) {
-    headlineTip = `${Math.round(largestVolatile.sharePct)}% in one volatile token (${largestVolatile.symbol}) — consider setting a target cap.`;
+    headlineTip = `${Math.round(largestVolatile.sharePct)}% in one volatile token (${largestVolatile.symbol}); consider setting a target cap.`;
     tips.push(headlineTip);
   } else if (largestNonSteady && largestNonSteady.sharePct >= 55) {
-    headlineTip = `${Math.round(largestNonSteady.sharePct)}% of your wallet sits in ${largestNonSteady.symbol} — spreading across steady digital dollars softens weekly swings.`;
+    headlineTip = `${Math.round(largestNonSteady.sharePct)}% of your wallet sits in ${largestNonSteady.symbol}; spreading across steady digital dollars softens weekly swings.`;
     tips.push(headlineTip);
   } else if (volatileShare >= 55) {
-    headlineTip = `${Math.round(volatileShare)}% of your money is in fast-moving tokens — keep a steady dollar buffer for everyday bills.`;
+    headlineTip = `${Math.round(volatileShare)}% of your money is in fast-moving tokens; keep a steady dollar buffer for everyday bills.`;
     tips.push(headlineTip);
   } else if (steadyShare >= 85) {
-    headlineTip = `${Math.round(steadyShare)}% is parked in steady digital dollars and Treasuries — very calm week-to-week.`;
+    headlineTip = `${Math.round(steadyShare)}% is parked in steady digital dollars and Treasuries, keeping things calm week-to-week.`;
     tips.push(headlineTip);
   } else {
     headlineTip = `Steady cushion of ${Math.round(steadyShare)}% helps smooth out weekly price swings.`;
@@ -267,9 +267,9 @@ export function buildWeeklyWalletDigest(params: {
     if (absPct < 0.35) {
       headline = `Calm week: your wallet held steady around ${totalFmt}.`;
     } else if (weeklyDeltaUsd > 0) {
-      headline = `Up ${deltaAbsFmt} (${formatSignedPct(weeklyDeltaPct)}) this week — now at ${totalFmt}.`;
+      headline = `Up ${deltaAbsFmt} (${formatSignedPct(weeklyDeltaPct)}) this week, now at ${totalFmt}.`;
     } else {
-      headline = `Down ${deltaAbsFmt} (${formatSignedPct(weeklyDeltaPct)}) this week — now at ${totalFmt}.`;
+      headline = `Down ${deltaAbsFmt} (${formatSignedPct(weeklyDeltaPct)}) this week, now at ${totalFmt}.`;
     }
 
     // Sentence 1: movers in plain English.
@@ -336,7 +336,7 @@ export function buildWeeklyWalletDigest(params: {
   }
 
   const summaryLines = [
-    `PocketPulse Weekly Wallet Digest — ${walletLabel}`,
+    `PocketPulse Weekly Wallet Digest: ${walletLabel}`,
     `Total Balance: ${formatFiat(totalValueDisplay, currency)} (${formatSignedFiat(weeklyDeltaDisplay, currency)} / ${formatSignedPct(weeklyDeltaPct)} over 7 days)`,
     `Health Score: ${health.score}/100 (${health.label})`,
     '',

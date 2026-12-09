@@ -312,7 +312,7 @@ export function CheckoutView({
               />
               {!isMerchantValid && (
                 <div style={{ fontSize: 11.5, color: 'var(--coral)', marginTop: 4 }}>
-                  Invalid Solana address — using demo merchant fallback for QR.
+                  Invalid Solana address; using demo merchant fallback for QR.
                 </div>
               )}
             </div>
@@ -403,7 +403,7 @@ export function CheckoutView({
                   Practice Mode On-Chain Receipt (Solana Devnet)
                 </div>
                 <div style={{ fontSize: 12, color: 'var(--ink-muted)', marginTop: 2 }}>
-                  Zero real money spent — compiles a verifiable{' '}
+                  Zero real money spent: compiles a verifiable{' '}
                   {new TextEncoder().encode(quote.devnetMemoText).length} / 566-byte note via{' '}
                   <a
                     href={`https://explorer.solana.com/address/${MEMO_PROGRAM_ID_STR}?cluster=devnet`}
